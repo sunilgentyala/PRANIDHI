@@ -242,7 +242,7 @@ Capabilities below are taken from each product's **public documentation** as rev
 
 ## Research
 
-A paper describing PRANIDHI, "Enterprise Large Language Model Governance: A Systematic Survey and Coaching-Augmented Pre-Prompt Risk Mitigation Framework," is under review at *Information and Software Technology* (Elsevier). It is not yet accepted or published. This repository is the reproducible source of truth for the framework's behaviour.
+A paper describing PRANIDHI, "Enterprise Large Language Model Governance: A Systematic Survey and Coaching-Augmented Pre-Prompt Risk Mitigation Framework," is not yet published. This repository is the reproducible source of truth for the framework's behaviour.
 
 ## Contributing
 
@@ -257,8 +257,7 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Useful areas:
   author = {Gentyala, Sunil and Shariff, Vahiduddin and Gottemukkala, Lavanya
             and Sujitha, M. Jeevana and Rajkumar, K. Varada
             and Rao, Bagadi Gowrisankara},
-  note   = {Manuscript submitted for publication to Information and Software
-            Technology (Elsevier)},
+  note   = {Unpublished manuscript},
   year   = {2026}
 }
 ```

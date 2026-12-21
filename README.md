@@ -242,7 +242,7 @@ Capabilities below are taken from each product's **public documentation** as rev
 
 ## Research
 
-A paper describing PRANIDHI, "Enterprise Large Language Model Governance: A Systematic Survey and Coaching-Augmented Pre-Prompt Risk Mitigation Framework," is not yet published. This repository is the reproducible source of truth for the framework's behaviour.
+A paper describing PRANIDHI, "Coach, Don't Block: A Pre-Prompt Guardrail That Explains Sensitive-Data Risk to Enterprise LLM Users," by Sunil Gentyala, Akhila Kasturi and Vahiduddin Shariff, has been submitted for peer review and is not yet published. This repository is the reproducible source of truth for the framework's behaviour.
 
 ## Contributing
 
@@ -252,12 +252,10 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Useful areas:
 
 ```bibtex
 @unpublished{gentyala2026pranidhi,
-  title  = {Enterprise Large Language Model Governance: A Systematic Survey
-            and Coaching-Augmented Pre-Prompt Risk Mitigation Framework},
-  author = {Gentyala, Sunil and Shariff, Vahiduddin and Gottemukkala, Lavanya
-            and Sujitha, M. Jeevana and Rajkumar, K. Varada
-            and Rao, Bagadi Gowrisankara},
-  note   = {Unpublished manuscript},
+  title  = {Coach, Don't Block: A Pre-Prompt Guardrail That Explains
+            Sensitive-Data Risk to Enterprise LLM Users},
+  author = {Gentyala, Sunil and Kasturi, Akhila and Shariff, Vahiduddin},
+  note   = {Submitted for peer review},
   year   = {2026}
 }
 ```

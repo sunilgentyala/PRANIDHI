@@ -84,6 +84,10 @@ class NudgingEngine:
 
         suggestions: list[CoachingSuggestion] = []
 
+        rewrite = self._substitutive.rewrite(annotations, original_prompt)
+        if rewrite is not None:
+            suggestions.append(rewrite)
+
         for annotation in risky:
             # Select strategy based on risk profile
             strategy_suggestions = self._select_and_apply(
@@ -117,10 +121,10 @@ class NudgingEngine:
 
         Strategy selection heuristic:
         - RED + CREDENTIAL → Tool Redirection (never send externally)
-        - RED + PII → Substitutive Reformulation
+        - Any detected span → one Substitutive Reformulation (built by the caller)
         - AMBER + multi-entity → Decomposition
         - AMBER + specific instances → Abstraction Elevation
-        - Fallback → Substitutive Reformulation
+        - Fallback → Abstraction Elevation (advice only)
         """
         results: list[CoachingSuggestion] = []
         risk = annotation.risk_score
@@ -131,12 +135,6 @@ class NudgingEngine:
                 annotation, original_prompt, user_context
             ))
             return results
-
-        # High-risk PII: substitutive reformulation
-        if risk.composite >= 0.7 and "PII" in annotation.flagged_entities:
-            results.append(self._substitutive.suggest(
-                annotation, original_prompt, user_context
-            ))
 
         # Multi-entity prompts: decomposition
         entity_count = len(annotation.flagged_entities)
@@ -151,9 +149,9 @@ class NudgingEngine:
                 annotation, original_prompt, user_context
             ))
 
-        # Fallback: always offer substitutive reformulation
+        # Fallback: advice only; rewrites come from the span-level pass
         if not results:
-            results.append(self._substitutive.suggest(
+            results.append(self._abstraction.suggest(
                 annotation, original_prompt, user_context
             ))
 

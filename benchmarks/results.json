@@ -14,13 +14,13 @@
       "AMBER": 49.25,
       "RED": 20.0
     },
-    "mean_latency_ms": 0.0752,
-    "p95_latency_ms": 0.1001,
+    "mean_latency_ms": 0.1778,
+    "p95_latency_ms": 0.3303,
     "coaching_coverage_pct": 100.0,
     "strategy_selection_distribution": {
       "TOOL_REDIRECTION": 80,
-      "SUBSTITUTIVE_REFORMULATION": 109,
-      "ABSTRACTION_ELEVATION": 105
+      "SUBSTITUTIVE_REFORMULATION": 185,
+      "ABSTRACTION_ELEVATION": 197
     }
   },
   "prohibition_only_baseline": {
@@ -28,7 +28,7 @@
       "GREEN": 30.75,
       "RED": 69.25
     },
-    "mean_latency_ms": 0.0685,
+    "mean_latency_ms": 0.159,
     "coaching_coverage_pct": 0.0
   },
   "detection_quality_vs_ground_truth": {
@@ -42,7 +42,7 @@
   },
   "risk_score_stats": {
     "mean_composite": 0.3592,
-    "mean_inferential_leakage": 0.393
+    "mean_inferential_leakage": 0.3929
   },
   "methodology": {
     "corpus": "Fully synthetic, templated, seeded (benchmarks/corpus.py). No real enterprise data. This is a reproducibility artifact, not a live deployment or human-subjects study.",

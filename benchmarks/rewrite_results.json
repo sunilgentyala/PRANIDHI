@@ -1,0 +1,47 @@
+{
+  "by_category": {
+    "benign": {
+      "coached": 12,
+      "advice_only": 12
+    },
+    "code": {
+      "coached": 80,
+      "advice_only": 80
+    },
+    "financial_leak": {
+      "coached": 25,
+      "rewrite": 25
+    },
+    "pii": {
+      "coached": 80,
+      "rewrite": 80
+    }
+  },
+  "planted_values_in_rewritten_prompts": {
+    "account": {
+      "total": 25,
+      "removed": 25
+    },
+    "company": {
+      "total": 46,
+      "removed": 0
+    },
+    "email": {
+      "total": 58,
+      "removed": 58
+    },
+    "name": {
+      "total": 80,
+      "removed": 0
+    },
+    "percentage": {
+      "total": 25,
+      "removed": 0
+    },
+    "ssn": {
+      "total": 22,
+      "removed": 22
+    }
+  },
+  "mean_share_of_other_words_retained": 0.9762
+}

@@ -39,7 +39,7 @@
 | Detection quality on that corpus | precision **0.957**, recall **0.828**, F1 **0.888** | same run; recall is 1.00 for credential, PII and code prompts, 0.31 for inferential financial-leak prompts |
 | Credential blocking under 8 evasion transformations | **97.9%** (was about 12% in v0.1.0) | `benchmarks/adversarial.py` |
 | F1 across 25 weight and threshold configurations | **0.830 to 0.906** | `benchmarks/sensitivity.py` |
-| Mean scan latency (in-process Python) | **0.075 ms** | same run as above |
+| Mean scan latency (in-process Python) | **0.18 ms** | same run as above |
 | Tests | **77 passing**, ruff and mypy clean, CI on Python 3.10, 3.11, 3.12 | `tests/` |
 
 Everything above is measured on **synthetic, templated prompts**. It is a reproducibility artefact, not a field study. See [Measured results](#measured-results) for the caveats, including a correction to the v0.1.0 numbers.

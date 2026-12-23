@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- The Nudging Engine now builds one rewrite that replaces every detected personal-data, credential and URL span. It no longer replaces a whole prompt with a bare placeholder, and offers no rewrite when normalisation changed the prompt.
+
+### Evaluation
+- New `benchmarks/rewrite_quality.py`: of 197 coached corpus prompts, 105 receive a rewrite. All planted emails, SSNs and account numbers are removed from them; names, company names and percentages are not.
+- `results.json` regenerated: strategy counts and latency changed (latency reflects the machine at run time); dispositions and detection figures did not.
+
 ## 0.2.0 (2026-10-01)
 
 ### Security

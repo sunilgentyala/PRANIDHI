@@ -232,3 +232,24 @@ def test_prose_containing_code_keywords_is_not_a_code_snippet(prompt):
 ])
 def test_real_code_is_still_detected(snippet):
     assert ContentBlockType.CODE_SNIPPET in _types(snippet)
+
+
+class TestRewrite:
+    def _rewrites(self, prompt):
+        result = PranidhiPipeline(policy_path="policies/default.yaml").scan(
+            prompt, {"role": "intern", "target_platform": "chatgpt"}
+        )
+        return [
+            s.suggested_replacement for s in result.suggestions
+            if s.strategy.value == "SUBSTITUTIVE_REFORMULATION"
+        ]
+
+    def test_rewrite_replaces_every_detected_value_and_keeps_the_rest(self):
+        (rewrite,) = self._rewrites("Email jane@example.com about SSN 123-45-6789 today")
+        assert rewrite == "Email [REDACTED-PII] about SSN [REDACTED-PII] today"
+
+    def test_no_rewrite_when_nothing_specific_is_detected(self):
+        assert self._rewrites("Explain symmetric and asymmetric encryption for data at rest.") == []
+
+    def test_no_rewrite_when_normalisation_changed_the_prompt(self):
+        assert self._rewrites("Email jane%40example.com please") == []

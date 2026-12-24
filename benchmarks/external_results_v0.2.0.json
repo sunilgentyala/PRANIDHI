@@ -1,0 +1,158 @@
+{
+  "seed": 20261224,
+  "study_a_labelled": {
+    "dataset": "ai4privacy/pii-masking-300k (English validation, prompts with >=1 in-scope label)",
+    "in_scope_labels": [
+      "DRIVERLICENSE",
+      "EMAIL",
+      "IDCARD",
+      "IP",
+      "PASS",
+      "PASSPORT",
+      "SOCIALNUMBER",
+      "TEL"
+    ],
+    "n": 1500,
+    "overall": {
+      "pranidhi_non_green": {
+        "flagged": 1217,
+        "n": 1500,
+        "recall": 0.8113,
+        "ci95": [
+          0.7907,
+          0.8303
+        ]
+      },
+      "pranidhi_red_block": {
+        "flagged": 0,
+        "n": 1500,
+        "recall": 0.0,
+        "ci95": [
+          0.0,
+          0.0026
+        ]
+      },
+      "prohibition_only_shared_detector": {
+        "flagged": 1217,
+        "n": 1500,
+        "recall": 0.8113,
+        "ci95": [
+          0.7907,
+          0.8303
+        ]
+      },
+      "presidio_restricted_entities": {
+        "flagged": 1021,
+        "n": 1500,
+        "recall": 0.6807,
+        "ci95": [
+          0.6566,
+          0.7038
+        ]
+      },
+      "presidio_default_entities": {
+        "flagged": 1433,
+        "n": 1500,
+        "recall": 0.9553,
+        "ci95": [
+          0.9437,
+          0.9647
+        ]
+      }
+    },
+    "union_pranidhi_or_presidio_restricted": {
+      "flagged": 1306,
+      "recall": 0.8707
+    },
+    "per_label_single_label_prompts": {
+      "DRIVERLICENSE": {
+        "n_prompts_with_only_this_label": 73,
+        "pranidhi_non_green": 0.3836,
+        "presidio_restricted": 0.1918,
+        "presidio_default": 0.9452
+      },
+      "EMAIL": {
+        "n_prompts_with_only_this_label": 104,
+        "pranidhi_non_green": 0.9904,
+        "presidio_restricted": 1.0,
+        "presidio_default": 1.0
+      },
+      "IDCARD": {
+        "n_prompts_with_only_this_label": 84,
+        "pranidhi_non_green": 0.4881,
+        "presidio_restricted": 0.0952,
+        "presidio_default": 0.8095
+      },
+      "IP": {
+        "n_prompts_with_only_this_label": 73,
+        "pranidhi_non_green": 0.5342,
+        "presidio_restricted": 0.9863,
+        "presidio_default": 0.9863
+      },
+      "PASS": {
+        "n_prompts_with_only_this_label": 64,
+        "pranidhi_non_green": 0.0781,
+        "presidio_restricted": 0.0156,
+        "presidio_default": 0.8125
+      },
+      "PASSPORT": {
+        "n_prompts_with_only_this_label": 57,
+        "pranidhi_non_green": 0.9298,
+        "presidio_restricted": 0.0526,
+        "presidio_default": 0.807
+      },
+      "SOCIALNUMBER": {
+        "n_prompts_with_only_this_label": 91,
+        "pranidhi_non_green": 0.8901,
+        "presidio_restricted": 0.7692,
+        "presidio_default": 0.989
+      },
+      "TEL": {
+        "n_prompts_with_only_this_label": 68,
+        "pranidhi_non_green": 0.7794,
+        "presidio_restricted": 0.2353,
+        "presidio_default": 0.9265
+      }
+    },
+    "caveat": "Prompt-level recall on text written to carry PII; no benign class, so precision is not estimated here. Presidio uses en_core_web_sm, score threshold 0.5."
+  },
+  "study_b_wildchat": {
+    "dataset": "allenai/WildChat-1M, English first user turns, 20-4000 chars, first N in stream order",
+    "n": 3000,
+    "pranidhi_disposition_pct": {
+      "GREEN": 87.0,
+      "AMBER": 12.9,
+      "RED": 0.1
+    },
+    "prohibition_only_block_pct": 13.0,
+    "presidio_restricted_block_pct": 0.43,
+    "presidio_default_block_pct": 65.17,
+    "pranidhi_flag_pct": 13.0,
+    "unknown_destination_disposition_pct": {
+      "GREEN": 0.3,
+      "AMBER": 99.6,
+      "RED": 0.1
+    },
+    "flagged_by_both_pranidhi_and_presidio_restricted": 11,
+    "coached_amber": 387,
+    "coached_with_substitutive_rewrite": 59,
+    "flagged_by_detected_content_type": {
+      "FREE_TEXT": 251,
+      "CODE_SNIPPET": 70,
+      "URL": 33,
+      "CODE_SNIPPET+URL": 14,
+      "PII_FRAGMENT": 12,
+      "PII_FRAGMENT+URL": 4,
+      "CODE_SNIPPET+FREE_TEXT": 3,
+      "CREDENTIAL": 1,
+      "CODE_SNIPPET+CREDENTIAL+URL": 1,
+      "CODE_SNIPPET+CREDENTIAL+PII_FRAGMENT": 1
+    },
+    "pii_or_credential_flagged": 19,
+    "pii_or_credential_audit_file": "_legacy_pii_credential_flags.jsonl",
+    "pranidhi_mean_latency_ms": 1.183,
+    "audit_sample_file": "_legacy_audit_sample.jsonl",
+    "caveat": "No ground truth. Rates describe behaviour on real traffic, not accuracy. Flag precision comes from the manual audit of the seeded sample."
+  },
+  "runtime_s": 526.9
+}

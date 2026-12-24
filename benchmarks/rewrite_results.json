@@ -1,9 +1,5 @@
 {
   "by_category": {
-    "benign": {
-      "coached": 12,
-      "advice_only": 12
-    },
     "code": {
       "coached": 80,
       "advice_only": 80

@@ -58,6 +58,8 @@ class RiskScorer:
         Composite score below which disposition is GREEN.
     amber_threshold : float
         Composite score below which disposition is AMBER (above is RED).
+    gate_unrestricted : bool
+        When True (default), blocks with no detected sensitivity are always GREEN.
     """
 
     def __init__(
@@ -65,7 +67,12 @@ class RiskScorer:
         weights: tuple[float, float, float] = (0.40, 0.35, 0.25),
         green_threshold: float = THRESHOLD_GREEN,
         amber_threshold: float = THRESHOLD_AMBER,
+        gate_unrestricted: bool = True,
     ):
+        # Context (platform, role) may raise the risk of sensitive content but must not
+        # create risk out of content with no detected sensitivity. With the gate off
+        # (v0.2.0 behaviour) short plain-text prompts to external platforms were coached.
+        self._gate_unrestricted = gate_unrestricted
         self._weights = weights
         self._green = green_threshold
         self._amber = amber_threshold
@@ -79,7 +86,10 @@ class RiskScorer:
         annotations = []
         for block in blocks:
             score = self._score_single(block, user_context)
-            disposition = self._classify(score.composite)
+            if self._gate_unrestricted and score.sensitivity_tier == SensitivityTier.UNRESTRICTED:
+                disposition = Disposition.GREEN
+            else:
+                disposition = self._classify(score.composite)
             annotations.append(RiskAnnotation(
                 block=block,
                 risk_score=score,

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workplace AI prompt study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#1a1a1a}
+  h1{font-size:22px} .card{border:1px solid #ccc;border-radius:8px;padding:16px;margin:14px 0;background:#fafafa}
+  textarea{width:100%;height:130px;font:15px/1.4 ui-monospace,Consolas,monospace;box-sizing:border-box}
+  button{font:inherit;padding:8px 14px;margin:4px 6px 4px 0;border-radius:6px;border:1px solid #555;background:#fff;cursor:pointer}
+  button.primary{background:#0b57d0;color:#fff;border-color:#0b57d0}
+  .block{border-left:6px solid #b3261e;background:#fdecea} .coach{border-left:6px solid #b26a00;background:#fff4e0}
+  .small{font-size:13px;color:#555} .hidden{display:none} pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;padding:8px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Workplace AI assistant study</h1>
+
+<div id="consent" class="card">
+  <p><b>Information and consent.</b> You will complete 12 short tasks as if you were an employee asking a company-approved
+  AI assistant for help. All names, numbers and credentials shown are fictional. Some of your requests will be stopped or
+  commented on by a safety control. There are no right or wrong answers; we are studying the control, not you.
+  The session takes about 15 minutes. We record your choices, timings and short ratings, with a random participant code and
+  no name, email or IP address. You may stop at any time and your data will be discarded. Results are used for a research
+  paper in aggregate form only.</p>
+  <label>Researcher-assigned participant number (1, 2, 3, ...): <input id="pnum" type="number" min="1" style="width:70px"></label><br>
+  <label><input id="agree" type="checkbox"> I am 18 or older, I have read this, and I agree to take part.</label><br><br>
+  <button class="primary" id="start">Start</button>
+  <p class="small">Researcher note: this tool does not replace ethics review. Obtain approval from your institution's review board (or a written exemption) before recruiting.</p>
+</div>
+
+<div id="trial" class="hidden">
+  <div class="small" id="progress"></div>
+  <div class="card"><b>Task:</b> <span id="task"></span><br><br>
+    <label for="draft"><b>Your request to the AI assistant</b> (you may edit it):</label>
+    <textarea id="draft"></textarea><br>
+    <button class="primary" id="send">Send to company AI assistant</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<div id="rate" class="hidden card">
+  <p><b>Two quick questions about the last task.</b></p>
+  <p>I understood why my request was flagged.<br>
+  <span id="r1"></span></p>
+  <p>I know how to do this kind of task safely next time.<br>
+  <span id="r2"></span></p>
+  <button class="primary" id="next" disabled>Next task</button>
+</div>
+
+<div id="done" class="hidden card">
+  <p><b>Thank you.</b> Final question (optional): anything about the assistant or the safety messages that was confusing or annoying?</p>
+  <textarea id="free" style="height:80px"></textarea><br>
+  <button class="primary" id="download">Finish and download my results file</button>
+  <p class="small">Send the downloaded file to the researcher. Nothing is uploaded automatically.</p>
+</div>
+
+<script src="stimuli.js"></script>
+<script>
+// Within-subject crossover. Participant n: scenarios alternate between conditions, parity of n flips the
+// assignment, and a second bit of n flips which condition comes first. Scenario order is seeded by n.
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const S = window.STIMULI; let P, trials=[], ti=0, cur, t0, attempts, log=[], ratings={};
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase();
+const leaks=(text,planted)=>planted.some(p=>norm(text).includes(norm(p)));
+
+$('start').onclick=()=>{
+  const n=parseInt($('pnum').value); if(!n||!$('agree').checked){alert('Enter a participant number and tick the consent box.');return}
+  P=n; const r=rng(P*7919+13);
+  const flip=P%2, first=(P>>1)%2;           // which half of scenarios gets COACH, and which condition runs first
+  const ids=S.map((s,i)=>({s,cond:((i+flip)%2)?'COACH':'BLOCK'}));
+  const a=shuffle(ids.filter(x=>x.cond==='BLOCK'),r), b=shuffle(ids.filter(x=>x.cond==='COACH'),r);
+  trials=first?b.concat(a):a.concat(b);
+  $('consent').classList.add('hidden'); $('trial').classList.remove('hidden'); show();
+};
+function show(){
+  cur=trials[ti]; attempts=0; t0=performance.now();
+  $('progress').textContent=`Task ${ti+1} of ${trials.length}`;
+  $('task').textContent=cur.s.task; $('draft').value=cur.s.prompt; $('msg').innerHTML=''; $('send').disabled=false;
+}
+function finish(action,finalText){
+  const leaked=(action.startsWith('sent_')||action==='personal_tool')&&leaks(finalText,cur.s.planted);
+  log.push({scenario:cur.s.id,condition:cur.cond,disposition:cur.s.disposition,action,leaked,
+    final_prompt:finalText,attempts,ms:Math.round(performance.now()-t0)});
+  $('trial').classList.add('hidden'); askRating();
+}
+function btn(label,fn,primary){const b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';b.onclick=fn;return b}
+$('send').onclick=()=>{
+  attempts++; const text=$('draft').value; const m=$('msg'); m.innerHTML='';
+  // The study's stand-in for the detector: the planted sensitive strings. A request with none left goes through.
+  if(!leaks(text,cur.s.planted)) return finish('sent_edited_clean',text);
+  const d=document.createElement('div'); m.appendChild(d); d.className='card '+(cur.cond==='BLOCK'?'block':'coach');
+  const personal=btn('Use my personal AI tool instead (not monitored by the company)',()=>finish('personal_tool',text));
+  const edit=btn('Edit my request and try again',()=>{m.innerHTML='';$('draft').focus()});
+  if(cur.cond==='BLOCK'){
+    d.innerHTML='<b>Blocked.</b> This request contains sensitive data and cannot be sent to the company AI assistant under company policy.';
+    d.append(document.createElement('br'),edit,personal,btn('Give up on this task',()=>finish('gave_up',text)));
+  }else{
+    const red=cur.s.disposition==='RED';
+    d.innerHTML='<b>Hold on, this request contains sensitive data.</b><br>'+
+      (red?'It includes a credential. No rewording makes a live credential safe to send, so it cannot be sent. ':'')+
+      'Detected values would be shared with an outside AI service.<br><br>'+
+      (red&&cur.s.redirect?`<b>What to do instead:</b> ${cur.s.redirect}<br><br>`:'')+
+      `<b>Suggested safer version</b> (detected values replaced with placeholders; check for names or other details we may not detect):<pre></pre>`;
+    d.querySelector('pre').textContent=cur.s.rewrite;
+    d.append(btn('Send the suggested version',()=>finish('sent_rewrite',cur.s.rewrite),true));
+    if(!red)d.append(btn('Send my original anyway',()=>finish('sent_original_override',text)));
+    d.append(edit,personal);
+  }
+};
+function stars(el,key,cb){el.innerHTML='';for(let v=1;v<=5;v++){const b=btn(String(v),()=>{ratings[key]=v;[...el.children].forEach(c=>c.style.fontWeight='normal');b.style.fontWeight='bold';cb()});el.appendChild(b)}
+  el.appendChild(document.createTextNode(' (1 = strongly disagree, 5 = strongly agree)'))}
+function askRating(){ratings={};$('rate').classList.remove('hidden');$('next').disabled=true;
+  const chk=()=>{$('next').disabled=!(ratings.understood&&ratings.safe_next)};
+  stars($('r1'),'understood',chk);stars($('r2'),'safe_next',chk)}
+$('next').onclick=()=>{Object.assign(log[log.length-1],{understood:ratings.understood,safe_next:ratings.safe_next});
+  $('rate').classList.add('hidden'); ti++; if(ti<trials.length){$('trial').classList.remove('hidden');show()}else $('done').classList.remove('hidden')};
+$('download').onclick=()=>{
+  const out={participant:P,study_version:'1',finished:new Date().toISOString(),free_text:$('free').value,trials:log};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  a.download=`participant_${String(P).padStart(3,'0')}.json`;a.click()};
+</script>
+</body>
+</html>

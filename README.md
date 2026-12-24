@@ -31,18 +31,20 @@
 
 ---
 
-## At a glance (v0.2.0)
+## At a glance (v0.3.0)
 
 | | Result | Where it comes from |
 |---|---|---|
-| Would-be blocks turned into coached pass-throughs | **49.25 of 69.25** percentage points | `benchmarks/run_evaluation.py` (400 synthetic prompts, seed 20260721) |
-| Detection quality on that corpus | precision **0.957**, recall **0.828**, F1 **0.888** | same run; recall is 1.00 for credential, PII and code prompts, 0.31 for inferential financial-leak prompts |
+| Would-be blocks turned into coached pass-throughs | **46.25 of 66.25** percentage points | `benchmarks/run_evaluation.py` (400 synthetic prompts, seed 20260721) |
+| Detection quality on that corpus | precision **1.000**, recall **0.828**, F1 **0.906** | same run; recall is 1.00 for credential, PII and code prompts, 0.31 for inferential financial-leak prompts |
 | Credential blocking under 8 evasion transformations | **97.9%** (was about 12% in v0.1.0) | `benchmarks/adversarial.py` |
 | F1 across 25 weight and threshold configurations | **0.830 to 0.906** | `benchmarks/sensitivity.py` |
-| Mean scan latency (in-process Python) | **0.18 ms** | same run as above |
-| Tests | **77 passing**, ruff and mypy clean, CI on Python 3.10, 3.11, 3.12 | `tests/` |
+| Mean scan latency (in-process Python) | **0.19 ms** | same run as above |
+| Independently annotated PII prompts flagged (1,500, ai4privacy) | PRANIDHI **80.9%**, Presidio identifier entities **68.1%** | `benchmarks/external_eval.py`; passwords are missed by both |
+| Real prompts flagged (3,000, WildChat, no labels) | **4.6%** (v0.2.0: 13.0%) | same script; about two thirds of the v0.2.0 flags were plain text |
+| Tests | **96 passing**, ruff and mypy clean, CI on Python 3.10, 3.11, 3.12 | `tests/` |
 
-Everything above is measured on **synthetic, templated prompts**. It is a reproducibility artefact, not a field study. See [Measured results](#measured-results) for the caveats, including a correction to the v0.1.0 numbers.
+The synthetic figures are measured on **templated prompts**, and the external rows on public datasets. None of it is a field study or a user study: no participants were involved. A kit for a coaching-versus-blocking user study is in [`study/`](study/); it has not been run. See [Measured results](#measured-results) for the caveats, including a correction to the v0.1.0 numbers.
 
 ## The problem
 
@@ -101,15 +103,18 @@ Details, reporting instructions and the list of defects fixed in 0.2.0 are in [S
 
 ## Measured results
 
-[`benchmarks/`](benchmarks/) holds three seeded, fully synthetic evaluations of the real pipeline:
+[`benchmarks/`](benchmarks/) holds three seeded synthetic evaluations of the real pipeline and one external evaluation on public datasets:
 
 | Command | Measures |
 |---|---|
 | `python -m benchmarks.run_evaluation` | 400 cooperative prompts: disposition mix, detection quality and latency against a prohibition-only baseline that shares the same detection layer |
 | `python -m benchmarks.adversarial` | The same secrets under ten transformations (zero-width, homoglyph, percent-encoding, Base64, fullwidth, spacing, hex, reversal, ROT13) |
 | `python -m benchmarks.sensitivity` | 25 configurations of CRSE weights and thresholds |
+| `python -m benchmarks.external_eval` | 1,500 ai4privacy prompts against Microsoft Presidio and 3,000 real WildChat prompts (downloads the datasets; `--legacy-no-gate` reproduces v0.2.0) |
 
-**Main corpus (seed 20260721).** GREEN 30.75%, AMBER 49.25%, RED 20.00% (baseline RED 69.25%); precision 0.9567, recall 0.8281, F1 0.8878; coaching coverage 100%. RED stays at exactly 20% in all 25 sensitivity configurations because, with complete coaching coverage, the only remaining blocks are Tier 1 credential blocks. The headline conversion of blocks into coached pass-throughs is therefore structural, not a product of tuned thresholds.
+**Main corpus (seed 20260721).** GREEN 33.75%, AMBER 46.25%, RED 20.00% (baseline RED 66.25%); precision 1.0000, recall 0.8281, F1 0.9060; coaching coverage 100%. RED stays at exactly 20% in all 25 sensitivity configurations because, with complete coaching coverage, the only remaining blocks are Tier 1 credential blocks. The headline conversion of blocks into coached pass-throughs is therefore structural, not a product of tuned thresholds.
+
+> **Correction in v0.3.0.** Running 3,000 real WildChat prompts through v0.2.0 flagged 13.0% of them, and 64% of those flags were plain text that the scorer itself rated Unrestricted: the platform and role terms alone could push a short prompt over the AMBER threshold. v0.3.0 makes Unrestricted blocks always GREEN (`RiskScorer(gate_unrestricted=False)` restores the old behaviour). The flag rate falls to 4.6% and synthetic precision rises from 0.9567 to 1.0000. The fix was made after seeing those prompts, so they are not a held-out test of v0.3.0. Of the 19 real prompts flagged for personal data or credentials, one contained a live-looking token; most of the rest were digit strings read as identifiers. Details in `benchmarks/external_results.json` and `benchmarks/external_results_v0.2.0.json`.
 
 > **Correction to v0.1.0.** v0.1.0 reported recall 0.9125 and F1 0.9359. Part of that was an artefact: the code-snippet detector matched bare English words such as "drop" and "from", so some non-code prompts were flagged by accident. v0.2.0 detects code structurally, which lowers recall to 0.8281. All 55 remaining false negatives are financial-leak prompts that contain no pattern-detectable entity, which is where the entropy proxy is weakest.
 

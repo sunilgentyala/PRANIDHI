@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PRANIDHI: Pre-Prompt Coaching for Enterprise AI</title>
-  <meta name="description" content="PRANIDHI is an open-source pre-prompt coaching framework for enterprise AI. It scores risky prompts, coaches users toward safer phrasing, and enforces tightening-only policy tiers. v0.2.0 is security-hardened and ships reproducible benchmarks."/>
+  <meta name="description" content="PRANIDHI is an open-source pre-prompt coaching framework for enterprise AI. It scores risky prompts, coaches users toward safer phrasing, and enforces tightening-only policy tiers. v0.3.0 is security-hardened and ships reproducible benchmarks."/>
   <meta name="theme-color" content="#993C1D"/>
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
@@ -15,7 +15,7 @@
 
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="PRANIDHI: Pre-Prompt Coaching for Enterprise AI"/>
-  <meta property="og:description" content="Coaches users to rewrite risky prompts instead of only blocking them. Five-layer pipeline, security-hardened v0.2.0, reproducible benchmarks."/>
+  <meta property="og:description" content="Coaches users to rewrite risky prompts instead of only blocking them. Five-layer pipeline, security-hardened v0.3.0, reproducible benchmarks."/>
   <meta property="og:image" content="https://sunilgentyala.github.io/PRANIDHI/assets/og-image.png"/>
   <meta property="og:url" content="https://sunilgentyala.github.io/PRANIDHI/"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -166,7 +166,7 @@
 <body>
 
 <nav>
-  <div class="brand"><img src="assets/icon-192.png" alt="PRANIDHI"/><span>PRANIDHI</span><em>v0.2.0</em></div>
+  <div class="brand"><img src="assets/icon-192.png" alt="PRANIDHI"/><span>PRANIDHI</span><em>v0.3.0</em></div>
   <div class="links">
     <a href="#nudging">Nudging</a><a href="#architecture">Architecture</a><a href="#security">Security</a>
     <a href="#results">Results</a><a href="#compare">Compare</a><a href="#quickstart">Quick start</a>
@@ -175,7 +175,7 @@
 </nav>
 
 <header class="hero">
-  <a class="pill" href="https://github.com/sunilgentyala/PRANIDHI/releases/latest" target="_blank" rel="noopener">v0.2.0 &middot; security-hardened release &rarr;</a>
+  <a class="pill" href="https://github.com/sunilgentyala/PRANIDHI/releases/latest" target="_blank" rel="noopener">v0.3.0 &middot; security-hardened release &rarr;</a>
   <img class="logo" src="assets/icon-192.png" alt="PRANIDHI logo"/>
   <h1>PRANIDHI</h1>
   <div class="deva">प्रणिधि &middot; "the inspector; attentive watchfulness"</div>
@@ -329,7 +329,7 @@
   <p class="lead">Three seeded, fully synthetic evaluations of the real pipeline. Each reproduces with one command.</p>
   <div class="kpis">
     <div class="kpi"><b>31 / 49 / 20%</b><span>GREEN / AMBER / RED on 400 prompts (baseline RED 69%)</span></div>
-    <div class="kpi"><b>0.96 / 0.83</b><span>precision / recall (F1 0.888); recall 1.00 on credential, PII and code prompts, 0.31 on inferential leakage</span></div>
+    <div class="kpi"><b>1.00 / 0.83</b><span>precision / recall (F1 0.906); recall 1.00 on credential, PII and code prompts, 0.31 on inferential leakage</span></div>
     <div class="kpi"><b>0.83 to 0.91</b><span>F1 across 25 weight and threshold configurations</span></div>
     <div class="kpi"><b>0.18 ms</b><span>mean latency per scan, in-process Python (p95 0.33 ms)</span></div>
   </div>
@@ -368,6 +368,7 @@
       <div class="bars"><div class="bar old" style="width:3.8%"><span>0.04</span></div>
       <div class="bar new" style="width:3.8%"><span>0.04</span></div></div></div>
   </div>
+  <div class="callout"><b>Correction in v0.3.0.</b> Running 3,000 real WildChat prompts through v0.2.0 flagged 13.0% of them, and 64% of those flags were plain text rated Unrestricted by the scorer itself: platform and role terms alone could push a short prompt over the coaching threshold. v0.3.0 makes Unrestricted blocks always GREEN, so the real-prompt flag rate falls to 4.6% and synthetic precision rises from 0.957 to 1.000 (F1 0.906). The fix followed the data, so those prompts are not a held-out test. Against Microsoft Presidio on 1,500 independently annotated prompts, PRANIDHI flagged 80.9% and Presidio's identifier entities 68.1%; both miss most passwords. No user study has been run.</div>
   <div class="callout"><b>Correction to v0.1.0.</b> v0.1.0 reported recall 0.9125 and F1 0.9359. Part of that was an artefact: the code-snippet detector matched bare English words such as "drop" and "from", accidentally flagging some non-code prompts. v0.2.0 detects code structurally, so recall is 0.8281 and F1 0.8878, the honest figures. RED is exactly 20% in all 25 sensitivity configurations because the only remaining blocks are Tier 1 credential blocks, so the conversion of blocks into coaching is structural, not tuned. The transformations were written by the same authors as the defences: this measures coverage of known tricks, not resistance to an adaptive adversary.</div>
 </div></section>
 
@@ -391,7 +392,7 @@
 
 <section class="block alt" id="quickstart"><div class="inner">
   <h2>Quick start</h2>
-  <p class="lead">Python 3.10 or newer. The output shown is real v0.2.0 output.</p>
+  <p class="lead">Python 3.10 or newer. The output shown is real v0.3.0 output.</p>
   <div class="code" id="c1"><button class="copy" data-target="c1">Copy</button><pre>git clone https://github.com/sunilgentyala/PRANIDHI.git
 cd PRANIDHI
 pip install -e ".[dev]"
@@ -435,7 +436,7 @@ TOOL_REDIRECTION | 0.95</pre></div>
 <footer>
   <div class="flinks">
     <a href="https://github.com/sunilgentyala/PRANIDHI" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://github.com/sunilgentyala/PRANIDHI/releases/latest" target="_blank" rel="noopener">Release v0.2.0</a>
+    <a href="https://github.com/sunilgentyala/PRANIDHI/releases/latest" target="_blank" rel="noopener">Release v0.3.0</a>
     <a href="https://github.com/sunilgentyala/PRANIDHI/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
     <a href="https://github.com/sunilgentyala/PRANIDHI/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
     <a href="https://github.com/sunilgentyala/PRANIDHI/blob/main/README.md#citation" target="_blank" rel="noopener">Citation</a>
